@@ -7,3 +7,6 @@ img originals/
 img/trmnl/
 .claude/
 __pycache__/
+
+# the puzzle (afterworkphotos-puzzle) is deployed into this folder from its own repo
+/puzzle
