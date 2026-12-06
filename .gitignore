@@ -4,3 +4,6 @@ secret.php
 # the originals are local: full size, metadata intact (GPS!), never pushed
 img originals/
 .claude/
+
+# the puzzle (afterworkphotos-puzzle) is deployed into this folder from its own repo
+/puzzle
