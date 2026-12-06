@@ -44,7 +44,9 @@
 #    the name is ever published, never the coordinates. The desc is a 1–3
 #    word image description, asked of Claude (Haiku) once per photo when
 #    ANTHROPIC_API_KEY is set (repo secret), cached the same way; a photo
-#    without one is asked again on the next run. A top-level "places"
+#    without one is asked again on the next run. desc_de is the same caption
+#    in German (asked of Claude once per photo, cached the same way) — the
+#    puzzle prints it on its box when the game speaks German. A top-level "places"
 #    block maps each place name to the coordinates of the town's centre
 #    (from the same Nominatim answer, two decimals) — public knowledge
 #    about the town, nothing about a photo — for the wall map's layout.
@@ -195,6 +197,24 @@ describe() {
   return 0
 }
 
+# the German of a 1–3 word English caption, asked of Claude (text only) —
+# sentence case, the way a caption reads; empty without ANTHROPIC_API_KEY / jq or on any failure
+translate_de() {
+  [[ -n "${ANTHROPIC_API_KEY:-}" ]] || return 0
+  command -v jq >/dev/null || return 0
+  jq -n --arg d "$1" '{
+    model: "claude-haiku-4-5", max_tokens: 60,
+    system: "Translate the short English photo caption into German for a photo archive. Reply with only the German caption: natural, concrete, a capital first letter, no quotes, no punctuation at the end. Keep letters shown as shapes or stencils (L-shaped, a T, VA) as they are.",
+    messages: [{role: "user", content: $d}]}' \
+  | curl -sS -m 30 https://api.anthropic.com/v1/messages \
+      -H "Content-Type: application/json" -H "x-api-key: $ANTHROPIC_API_KEY" \
+      -H "anthropic-version: 2023-06-01" -d @- 2>/dev/null \
+  | jq -r 'if .type == "error" then ("desc_de error: " + .error.type + ": " + .error.message | stderr | empty)
+      else ([.content[]? | select(.type == "text") | .text][0] // empty) end' \
+  | head -1 | tr -d '"' | cut -c1-80
+  return 0
+}
+
 # the city-level name for decimal coordinates, from Nominatim (OSM) — the
 # address field city, else town, village, municipality, in English — and
 # the town centre's own coordinates: "name<TAB>lat<TAB>lon"; empty on any
@@ -224,11 +244,12 @@ map=$(mktemp "${TMPDIR:-/tmp}/ingest-map.XXXXXX")
 idx=$(mktemp "${TMPDIR:-/tmp}/ingest-idx.XXXXXX")
 pidx=$(mktemp "${TMPDIR:-/tmp}/ingest-pidx.XXXXXX")
 didx=$(mktemp "${TMPDIR:-/tmp}/ingest-didx.XXXXXX")
+ddidx=$(mktemp "${TMPDIR:-/tmp}/ingest-ddidx.XXXXXX")
 hidx=$(mktemp "${TMPDIR:-/tmp}/ingest-hidx.XXXXXX")
 cidx=$(mktemp "${TMPDIR:-/tmp}/ingest-cidx.XXXXXX")
 tmap=$(mktemp "${TMPDIR:-/tmp}/ingest-tmap.XXXXXX")
 used=$(mktemp "${TMPDIR:-/tmp}/ingest-used.XXXXXX")
-trap 'rm -f "$tmp" "$map" "$idx" "$pidx" "$didx" "$hidx" "$cidx" "$used" "$tmap"' EXIT
+trap 'rm -f "$tmp" "$map" "$idx" "$pidx" "$didx" "$ddidx" "$hidx" "$cidx" "$used" "$tmap"' EXIT
 
 # what exists, by date taken (digits) → id, from the last photos.json —
 # and what already has a place, by date taken → place, so Nominatim is
@@ -240,6 +261,9 @@ if [[ -f photos.json ]]; then
     | awk -F'\t' '{gsub(/[^0-9]/, "", $1); print $1 "\t" $2}' > "$pidx"
   sed -nE 's/.*"taken": "([^"]+)", "place": [^,]*, "desc": "([^"]+)".*/\1\t\2/p' photos.json \
     | awk -F'\t' '{gsub(/[^0-9]/, "", $1); print $1 "\t" $2}' > "$didx"
+  # the German caption, by date taken
+  sed -nE 's/.*"taken": "([^"]+)".*"desc_de": "([^"]+)".*/\1\t\2/p' photos.json \
+    | awk -F'\t' '{gsub(/[^0-9]/, "", $1); print $1 "\t" $2}' > "$ddidx"
   # the hang judgement (single | group, the gallery's grouping), by date taken
   sed -nE 's/.*"taken": "([^"]+)".*"hang": "([^"]+)".*/\1\t\2/p' photos.json \
     | awk -F'\t' '{gsub(/[^0-9]/, "", $1); print $1 "\t" $2}' > "$hidx"
@@ -248,6 +272,7 @@ if [[ -f photos.json ]]; then
 fi
 existing_with_taken() { [[ -n "$1" ]] && awk -F'\t' -v t="$1" '$1 == t {print $2; exit}' "$idx"; }
 place_of() { [[ -n "$1" ]] && awk -F'\t' -v t="$1" '$1 == t {print $2; exit}' "$pidx"; return 0; }
+desc_de_of() { [[ -n "$1" ]] && awk -F'\t' -v t="$1" '$1 == t {print $2; exit}' "$ddidx"; return 0; }
 desc_of() { [[ -n "$1" ]] && awk -F'\t' -v t="$1" '$1 == t {print $2; exit}' "$didx"; return 0; }
 hang_of() { [[ -n "$1" ]] && awk -F'\t' -v t="$1" '$1 == t {print $2; exit}' "$hidx"; return 0; }
 city_of() { [[ -n "$1" ]] && awk -F'\t' -v t="$1" '$1 == t {print $2 "\t" $3; exit}' "$cidx"; return 0; }
@@ -441,12 +466,19 @@ done
     fi
     desc_json=null
     [[ -n "$desc" ]] && desc_json="\"$(printf '%s' "$desc" | sed 's/\\/\\\\/g; s/"/\\"/g')\""
+    desc_de=$(desc_de_of "$d" || true)
+    if [[ -z "$desc_de" && -n "$desc" ]]; then
+      desc_de=$(translate_de "$desc" || true)
+      [[ -n "$desc_de" ]] && echo "desc_de for $name: $desc_de" >&2
+    fi
+    desc_de_json=null
+    [[ -n "$desc_de" ]] && desc_de_json="\"$(printf '%s' "$desc_de" | sed 's/\\/\\\\/g; s/"/\\"/g')\""
     video_json=null; [[ -f "img/$name.mp4" ]] && video_json="\"img/$name.mp4\""
     # the hang judgement is carried forward; a new photo hangs single until judged (docs/hang-reasons.txt)
     hang=$(hang_of "$d" || true); [[ "$hang" == group ]] || hang=single
     sep=','; (( n == ${#names[@]} )) && sep=''
-    printf '    {"n": %d, "id": "%s", "taken": %s, "place": %s, "desc": %s, "file": "img/%s.jpg", "thumb": "img/thumb/%s.jpg", "video": %s, "hang": "%s"}%s\n' \
-      "$n" "$name" "$taken_json" "$place_json" "$desc_json" "$name" "$name" "$video_json" "$hang" "$sep"
+    printf '    {"n": %d, "id": "%s", "taken": %s, "place": %s, "desc": %s, "desc_de": %s, "file": "img/%s.jpg", "thumb": "img/thumb/%s.jpg", "video": %s, "hang": "%s"}%s\n' \
+      "$n" "$name" "$taken_json" "$place_json" "$desc_json" "$desc_de_json" "$name" "$name" "$video_json" "$hang" "$sep"
   done
   echo '  ],'
   echo '  "places": {'
