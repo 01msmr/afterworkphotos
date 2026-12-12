@@ -1,5 +1,5 @@
 {
-  "count": 443,
+  "count": 444,
   "photos": [
     {"n": 1, "id": "awp-2009-06-12-01", "taken": "2009-06-12T18:37:36", "place": "Oderen", "desc": "orange railing", "desc_de": "Oranges Geländer", "file": "img/awp-2009-06-12-01.jpg", "thumb": "img/thumb/awp-2009-06-12-01.jpg", "video": null, "hang": "group"},
     {"n": 2, "id": "awp-2010-01-15-01", "taken": "2010-01-15T21:21:56", "place": null, "desc": "lamp on floor", "desc_de": "Lampe auf dem Boden", "file": "img/awp-2010-01-15-01.jpg", "thumb": "img/thumb/awp-2010-01-15-01.jpg", "video": null, "hang": "single"},
@@ -443,7 +443,8 @@
     {"n": 440, "id": "awp-2026-11-11-01", "taken": "2026-11-11T14:55:26", "place": "Markdorf", "desc": "handle with shadow", "desc_de": "Griff mit Schatten", "file": "img/awp-2026-11-11-01.jpg", "thumb": "img/thumb/awp-2026-11-11-01.jpg", "video": null, "hang": "single"},
     {"n": 441, "id": "awp-2026-11-13-01", "taken": "2026-11-13T09:24:42", "place": "Markdorf", "desc": "tree with golden foliage", "desc_de": "Baum mit goldenem Laub", "file": "img/awp-2026-11-13-01.jpg", "thumb": "img/thumb/awp-2026-11-13-01.jpg", "video": null, "hang": "single"},
     {"n": 442, "id": "awp-2026-12-04-01", "taken": "2026-12-04T18:36:23", "place": "Friedrichshafen", "desc": "diagonal shadow grid", "desc_de": "Diagonales Schattengitter", "file": "img/awp-2026-12-04-01.jpg", "thumb": "img/thumb/awp-2026-12-04-01.jpg", "video": null, "hang": "single"},
-    {"n": 443, "id": "awp-2026-12-08-01", "taken": "2026-12-08T21:35:07", "place": "Markdorf", "desc": "shadow on wall", "desc_de": "Schatten an der Wand", "file": "img/awp-2026-12-08-01.jpg", "thumb": "img/thumb/awp-2026-12-08-01.jpg", "video": null, "hang": "single"}
+    {"n": 443, "id": "awp-2026-12-08-01", "taken": "2026-12-08T21:35:07", "place": "Markdorf", "desc": "shadow on wall", "desc_de": "Schatten an der Wand", "file": "img/awp-2026-12-08-01.jpg", "thumb": "img/thumb/awp-2026-12-08-01.jpg", "video": null, "hang": "single"},
+    {"n": 444, "id": "awp-2026-12-11-01", "taken": "2026-12-11T18:07:01", "place": "Markdorf", "desc": "diagonal geometry", "desc_de": "Diagonale Geometrie", "file": "img/awp-2026-12-11-01.jpg", "thumb": "img/thumb/awp-2026-12-11-01.jpg", "video": null, "hang": "single"}
   ],
   "places": {
     "Alsheim": [49.77, 8.34],
