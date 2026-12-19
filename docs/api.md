@@ -29,9 +29,15 @@ file, `thumb` 200 px. Errors are `{"error": …}` with 400 (bad date, scope or f
 `https://afterworkphotos.com/api/around.php?format=open` redirects to `https://afterworkphotos.com/#N` for the photograph
 the widget is showing — the pick is the same for everybody all hour, so the widget and this address agree except in
 the first minutes after the hour turns, before the widget has refreshed. Fixed address, always valid: put it where a
-static URL is wanted (a widget's tap target, a Shortcut, a bookmark). `&scope=frame` does *not* belong on it: the
-frame's draw is a new picture each ask. **It opens in the browser, not in the installed home screen app** — iOS
-offers a web app no way to be targeted by a link. Once the app is open, the deep link `#N` is what it understands.
+static URL is wanted (a Shortcut, a bookmark). `&scope=frame` does *not* belong on it: the frame's draw is a new
+picture each ask.
+
+**In the installed app rather than the browser**: the scheme `webapp://` — `webapp://afterworkphotos.com/#309` —
+opens a home screen web app (Shortcuts' *Open URLs* takes it; found by Uli on the Zettel app). The widget uses it:
+its tap target is `webapp://afterworkphotos.com/#N` for the photograph it shows, and the page's `hashchange` does
+the rest. The fixed address as an app link, `webapp://afterworkphotos.com/api/around.php?format=open`, should work
+too — the path is inside the manifest's scope, and the redirect to `/#N` stays on the same origin, so the app
+follows it — but is **not tried**.
 
 ## The rule — `api/rule.php`
 

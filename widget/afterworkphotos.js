@@ -26,7 +26,9 @@ async function build() {
     return w;
   }
 
-  w.url = photo.link;
+  // webapp:// opens the installed home screen app (Shortcuts' own scheme for a
+  // web app); the page takes the #N as its deep link
+  w.url = photo.link.replace(/^https:/, "webapp:");
   w.addSpacer();
 
   // the shade: clear at the top, black at 70 % at the foot
