@@ -34,7 +34,7 @@ picture each ask.
 
 **In the installed app rather than the browser** is not a link: iOS opens a home screen app at its start page and drops
 the path and the `#N` (tried 2026-12-19, including `webapp://…/api/around.php?format=open`). `format=open` is for the
-browser. For the app there is `api/tap.php`: `?n=N` leaves a print's number for a minute, a bare `tap.php` hands it to
+browser. For the app there is `api/tap.php`: `?n=N` leaves a print's number for a minute, `?n=now` leaves the one the widget shows, a bare `tap.php` hands it to
 the installed app once ([widget.md](widget.md#the-tap)).
 
 ## The rule — `api/rule.php`

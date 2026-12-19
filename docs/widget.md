@@ -22,40 +22,28 @@ Checked: the endpoint with PHP's built-in server. Not checked on a device — th
 
 ## The tap
 
-A tap runs a shortcut, `awp-widget`, which opens the installed app. **iOS opens a home screen app at its start page
-and drops what the link carried** — `webapp://afterworkphotos.com/#N` and `…/index.html#N` both opened the newest
-photograph (tried by Uli, 2026-12-19). So the number goes round by the server: the shortcut leaves it at
-`api/tap.php`, and the app, which asks once as it opens and again whenever it comes back to the front, takes it
-and goes there as a deep link would (`takeTap()` in `res/main.js`).
+A tap runs a shortcut, `awp-widget`, which opens the installed app **on the print the widget shows**. iOS opens
+a home screen app at its start page and drops what the address carried (tried by Uli, 2026-12-19: `webapp://afterworkphotos.com/#N`, `…/index.html#N`, `…/api/around.php?format=open` and an own page
+`…/api/widget.html` that redirected — each opened the newest photograph). So the number goes round by the server:
+the shortcut tells `api/tap.php` the widget was tapped, and the app, which asks once as it opens and again whenever
+it comes back to the front, takes the number and goes there as a deep link would (`takeTap()` in `res/main.js`).
 
-The widget calls `shortcuts://run-shortcut?name=awp-widget&input=text&text=N` with the number of the photograph it
-shows. Shortcuts → **+** → `awp-widget`:
+The widget calls `shortcuts://run-shortcut?name=awp-widget`, no input. Shortcuts → **+** → `awp-widget`, two actions:
 
-1. **Receive Text** from Nowhere, *if there is no input: Continue* (Shortcuts puts this first itself).
-2. **Text**: `https://afterworkphotos.com/api/tap.php?n=` and, right behind it, the variable **Shortcut Input**.
-3. **Get Contents of URL** (*Inhalt von URL abrufen*): that text. This leaves the number.
-4. **Open URLs** (*URLs öffnen*): the fixed text `webapp://afterworkphotos.com/index.html`.
+1. **Get Contents of URL** (*Inhalt von URL abrufen*): `https://afterworkphotos.com/api/tap.php?n=now`
+2. **Open URLs** (*URLs öffnen*): the fixed text `webapp://afterworkphotos.com/index.html`
 
-**An address of its own, to try first (not tried on a device):** `webapp://afterworkphotos.com/api/widget.html`. The
-page asks `around.php` which print the widget shows and sends the app on to `index.html#N`; with `?n=N` it takes the
-number given. If the app opens on *this* page — "afterworkphotos …" for a moment, then the print — the path survives
-the launch and the shortcut shrinks to one action, **Open URLs** with that address, and `tap.php` can go. If it opens
-on the newest print, the path does not survive, or the app was running and iOS only brought it forward (close it
-fully first: swipe it away in the app switcher). `tap.php` below is the way round both.
+`tap.php?n=now` keeps the number of the photograph the widget shows (`widgetPhoto()` in `api/rule.php`, the same
+choice as `around.php`: the same one for everybody all hour) for a minute in one slot (`img/trmnl/.tap.json`,
+nobody's name in it); `tap.php` without a number answers `{"n": 154}` once and forgets it. Only the installed app asks
+(a visitor in a browser neither takes the number nor costs a request). In the first minutes after the hour turns,
+before the widget has refreshed, the app can open the new hour's print while the widget still shows the old one.
+`tap.php?n=154` leaves a number of one's own. The first tap asks to allow the shortcut; Shortcuts comes to the front
+for a moment before the app — that is Shortcuts', not avoidable. Checked: the endpoint and the page's side in
+Chromium with a faked installed app (the app jumps, a browser does not, the slot is empty afterwards). Not
+checked on a device.
 
-`tap.php?n=N` keeps the number for a minute in one slot (`img/trmnl/.tap.json`, nobody's name in it); `tap.php`
-without a number answers `{"n": 154}` once and forgets it. Only the installed app asks (a visitor in a browser
-neither takes the number nor costs a request). The first tap asks to allow the shortcut; Shortcuts comes to the
-front for a moment before the app — that is Shortcuts', not avoidable. Checked: the endpoint and the page's side in
-Chromium with a faked installed app (the app jumps to 154, a browser does not, the slot is empty afterwards).
-Not checked on a device.
-
-### A fixed address, without the widget
-
-The same with no widget: a shortcut `awp-heute` — **Get Contents of URL** `https://afterworkphotos.com/api/around.php`,
-**Get Dictionary Value** `photo.n`, **Text** `https://afterworkphotos.com/api/tap.php?n=` + that value, **Get Contents
-of URL** with it, **Open URLs** `webapp://afterworkphotos.com/index.html`. For a bookmark, a Home Screen icon or a
-Siri phrase. `webapp://…/api/around.php?format=open` does not do it: the app opens on the newest photograph.
+For a bookmark, a Home Screen icon or a Siri phrase the same two actions are the whole fixed address.
 
 ## Apple Watch
 

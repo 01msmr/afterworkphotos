@@ -29,9 +29,8 @@ async function build() {
 
   // A tap runs a shortcut that opens the installed app at this photograph:
   // Scriptable cannot open webapp:// itself (it lands in Safari), Shortcuts can.
-  // The shortcut gets the photograph's number as its input (docs/widget.md).
-  w.url = "shortcuts://run-shortcut?name=" + encodeURIComponent(SHORTCUT) +
-    "&input=text&text=" + photo.n;
+  // The shortcut needs no number: the server knows which one this is (docs/widget.md).
+  w.url = "shortcuts://run-shortcut?name=" + encodeURIComponent(SHORTCUT);
   w.addSpacer();
 
   // the shade: clear at the top, black at 70 % at the foot
