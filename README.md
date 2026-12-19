@@ -2,6 +2,12 @@
 
 [afterworkphotos.com](https://afterworkphotos.com) — square photos, taken after work. Two static pages, the site and a VR gallery: no build step, no framework. A third place the photos hang is a TRMNL X e-paper panel on the wall ([docs/trmnl.md](docs/trmnl.md)). Photos arrive in `inbox/` — from the phone through the **afterworksnap** app (repo [`afterworkphotos-snap`](https://github.com/01msmr/afterworkphotos-snap), posting to `snap.afterworkphotos.com`) — and a GitHub workflow does the rest. How everything works, in depth: [docs/details.md](docs/details.md).
 
+## Widget and API
+
+A **Home Screen widget** (iPhone/iPad, [Scriptable](https://scriptable.app)) shows one photograph from around today's date — the same day in earlier years, last year first — full bleed, with its words, name and date over it; a tap opens the installed web app at that print. Setup, step by step: [docs/widget.md](docs/widget.md). It asks a small **API**, [docs/api.md](docs/api.md): `api/around.php` (a photograph for a day, as JSON or the image itself) and `api/tap.php` (the widget's tap handed on to the installed app); the TRMNL panel's pool is the same rule.
+
+The page itself is static. **`api/` and `trmnl/` are PHP** — they need a host with PHP (afterworkphotos.com runs on shared hosting with Plesk, which has it) and write one small file, `img/trmnl/` (the panel's bag, the widget's tap slot; gitignored). Locally: `php -S 127.0.0.1:8765` serves the page and the PHP together; `php api/selftest.php` checks the rule over a year.
+
 ## Files
 
 | | |
@@ -111,7 +117,7 @@ A on the right controller pins a strip on the wall: the black strip scrubs the w
 
 ## Open
 
-- `secret.php` is tracked and its token is in the history: rotate it, remove the legacy PHP files.
+- `secret.php` (the old upload password) was removed on 2026-08-29 but stays in the git history; it unlocks nothing any more, the endpoint it guarded is gone — see `docs/details.md`, *Security note*.
 - iPad on the device: rotation with a move in flight, the corner-radius fallback, trackpad Safari counting as touch.
 - Next: the contact sheet (pinch to spread the pile into a grid).
 - Snap next: uploading photographs taken on other devices, not only the one shot in the app — the same endpoint and the same `inbox/`, so nothing here changes but the volume (planned 2026-09-20).
