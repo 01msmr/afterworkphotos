@@ -105,7 +105,22 @@ function mediaHTML(p) {
 fetch('photos.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   PHOTOS = data.photos;
   init();
+  takeTap();
 });
+
+// The widget's tap (docs/widget.md). iOS opens the installed app at its start
+// page and drops the print's number from the link, so a shortcut leaves it with
+// the server and the app asks for it, once as it opens and again each time it
+// comes back to the front. It then goes there as a deep link would. Only the
+// installed app asks.
+const INSTALLED = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+function takeTap() {
+  if (!INSTALLED) return;
+  fetch('api/tap.php', { cache: 'no-store' }).then(r => r.json()).then(t => {
+    if (t.n) location.hash = '#' + t.n;
+  }).catch(() => {});
+}
+if (INSTALLED) document.addEventListener('visibilitychange', () => { if (!document.hidden && PHOTOS.length) takeTap(); });
 
 /* ──────────────────────────────────────────────────────────
    Title
