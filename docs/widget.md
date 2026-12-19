@@ -28,7 +28,9 @@ a home screen app at its start page and drops what the address carried (tried by
 the shortcut tells `api/tap.php` the widget was tapped, and the app, which asks once as it opens and again whenever
 it comes back to the front, takes the number and goes there as a deep link would (`takeTap()` in `res/main.js`).
 
-The widget calls `shortcuts://run-shortcut?name=awp-widget`, no input. Shortcuts → **+** → `awp-widget`, two actions:
+**The widget's own setting does the tap, not the script** (a `w.url` was tried; with *When Interacting: Run Script*, Scriptable's
+default, it is not opened): Edit Widget → **When Interacting: Open URL**, **Parameter**
+`shortcuts://run-shortcut?name=awp-widget`. No number goes along. Shortcuts → **+** → `awp-widget`, two actions:
 
 1. **Get Contents of URL** (*Inhalt von URL abrufen*): `https://afterworkphotos.com/api/tap.php?n=now`
 2. **Open URLs** (*URLs öffnen*): the fixed text `webapp://afterworkphotos.com/index.html`
@@ -38,10 +40,9 @@ choice as `around.php`: the same one for everybody all hour) for a minute in one
 nobody's name in it); `tap.php` without a number answers `{"n": 154}` once and forgets it. Only the installed app asks
 (a visitor in a browser neither takes the number nor costs a request). In the first minutes after the hour turns,
 before the widget has refreshed, the app can open the new hour's print while the widget still shows the old one.
-`tap.php?n=154` leaves a number of one's own. The first tap asks to allow the shortcut; Shortcuts comes to the front
-for a moment before the app — that is Shortcuts', not avoidable. Checked: the endpoint and the page's side in
-Chromium with a faked installed app (the app jumps, a browser does not, the slot is empty afterwards). Not
-checked on a device.
+`tap.php?n=154` leaves a number of one's own. Remove other actions (*Receive Text*, *Stop and Output*): a leftover *Stop and Output* makes Shortcuts ask "may awp-widget output 1 text item?". The first tap asks to allow the shortcut; Shortcuts comes to the front
+for a moment before the app — that is Shortcuts', not avoidable. Works on the device (Uli, 2026-12-19) — **after the app was reinstalled**:
+the installed app kept its old `index.html` and `main.js` and never asked `tap.php`, whatever `?v=` said.
 
 For a bookmark, a Home Screen icon or a Siri phrase the same two actions are the whole fixed address.
 

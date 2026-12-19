@@ -24,25 +24,6 @@ $file = dirname(__DIR__) . '/img/trmnl/.tap.json';
 
 header('Content-Type: application/json');
 
-// A short log of who wrote and who read, to see where a tap gets lost on the way
-// (the shortcut writes, the app reads). The last 20 lines; read it at tap.php?log.
-function note(string $line): void
-{
-    global $file;
-    $log = dirname($file) . '/.tap.log';
-    $lines = is_file($log) ? file($log, FILE_IGNORE_NEW_LINES) : [];
-    $lines[] = date('H:i:s') . ' ' . $line;
-    @file_put_contents($log, implode("\n", array_slice($lines, -20)) . "\n", LOCK_EX);
-}
-
-if (isset($_GET['log'])) {
-    header('Content-Type: text/plain; charset=utf-8');
-    $log = dirname($file) . '/.tap.log';
-    echo is_file($log) ? file_get_contents($log) : "(empty)\n";
-    exit;
-}
-header('Cache-Control: no-store, no-cache, must-revalidate');
-
 if (isset($_GET['n'])) {
     $taken = load(dirname(__DIR__) . '/photos.json');
     $count = count($taken);
@@ -62,7 +43,6 @@ if (isset($_GET['n'])) {
         http_response_code(503);
         exit(json_encode(['error' => 'cannot write']) . "\n");
     }
-    note("write n=$n");
     exit(json_encode(['ok' => true]) . "\n");
 }
 
@@ -78,5 +58,4 @@ if ($fh) {
     flock($fh, LOCK_UN);
     fclose($fh);
 }
-note('read -> ' . ($tap ?? 'null') . ' (' . substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 60) . ')');
 echo json_encode(['n' => $tap]), "\n";
