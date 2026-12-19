@@ -18,13 +18,44 @@ Checked: the endpoint with PHP's built-in server. Not checked on a device — th
 
 ## Apple Watch
 
-Not from this script: Scriptable has no watch part, and a watch face shows only what a watchOS app (WidgetKit)
-or the Photos face brings. What the API makes possible:
+Not from the Scriptable script: Scriptable has no watch part, and a watch face shows only what a watchOS app
+(WidgetKit) or the **Photos face** brings. The Photos face needs no app at all, and a Shortcuts automation can
+feed it from the API. **Not tried on a device** (none here) — the steps are what Shortcuts offers as I know it;
+action names may differ a little by iOS version and language (German names in brackets).
 
-- **Photos face, no app**: a Shortcuts automation on the iPhone (daily) — *Get Contents of URL*
-  `…/api/around.php?format=image` → *Save to Photo Album* "afterwork today" — and that album as the watch face's
-  source. Photos faces sync from the iPhone. Not tried; clearing the album each day is the open point.
-- **A real complication / Smart Stack widget**: a watchOS target in the afterworksnap app
-  (`afterworkphotos-snap`), a WidgetKit timeline that calls `around.php` and draws `photo.thumb` or `photo.image`
-  with `title` and `date_de` over it. Needs Xcode; the API is already what it needs.
+What it gives: the photograph, full bleed, from around today's date. What it cannot: the title and the date over
+it — the Photos face draws only the picture. For those a watch app of its own is needed (Xcode, a WidgetKit
+target that asks `around.php` and draws `photo.image` with `title` and `date_de`); not built.
 
+### The shortcut
+
+Shortcuts → **+** → name it `afterwork heute`:
+
+1. **Get Contents of URL** (*Inhalt von URL abrufen*): `https://afterworkphotos.com/api/around.php?format=image`
+   — Method GET. The result is the 1200 px JPEG; the API gives everybody the same photograph for the hour.
+2. **Save to Photo Album** (*Zum Fotoalbum hinzufügen*): album **afterwork heute** (make it in Photos first, or pick
+   *Recents* once and move it).
+
+That is the whole shortcut. Run it once by hand and look in Photos.
+
+### The automation
+
+Shortcuts → **Automation** → **+** → *Time of Day* (*Tageszeit*): say 06:00, *Daily* → *Run Shortcut*
+`afterwork heute` → **Run Immediately** (*Sofort ausführen*, not *Run After Confirmation*), notifications off.
+
+### The watch face
+
+Watch app on the iPhone → *Face Gallery* → **Photos** (*Fotos*) → *Photo Source*: **Album** → `afterwork heute`
+→ Add. The face shows a photograph from the album and changes it as the wrist is raised or by the content setting
+(*Shuffle* / *On Tap*); the iPhone syncs the album to the watch, which can take a while (and may need the
+watch on its charger for the first sync).
+
+### Two things to decide
+
+- **The album grows**, one photograph a day: after a year it is a year's worth of "around that date", which on a
+  Photos face is a feature (it shuffles among them). To keep it to one, add after step 1 **Find Photos**
+  (*Fotos suchen*, Album is `afterwork heute`) → **Delete Photos** *before* step 2 — iOS asks for confirmation
+  on each deletion, so an automation cannot run unattended with it.
+- **The photograph lands in the whole library** as well, not only the album (an album is a view), so it also shows
+  in iCloud Photos and in "Recents" next to the real ones. A saved photograph carries no title; if it should be
+  told apart, sort by the album.
