@@ -36,6 +36,13 @@ shows. Shortcuts → **+** → `awp-widget`:
 3. **Get Contents of URL** (*Inhalt von URL abrufen*): that text. This leaves the number.
 4. **Open URLs** (*URLs öffnen*): the fixed text `webapp://afterworkphotos.com/index.html`.
 
+**An address of its own, to try first (not tried on a device):** `webapp://afterworkphotos.com/api/widget.html`. The
+page asks `around.php` which print the widget shows and sends the app on to `index.html#N`; with `?n=N` it takes the
+number given. If the app opens on *this* page — "afterworkphotos …" for a moment, then the print — the path survives
+the launch and the shortcut shrinks to one action, **Open URLs** with that address, and `tap.php` can go. If it opens
+on the newest print, the path does not survive, or the app was running and iOS only brought it forward (close it
+fully first: swipe it away in the app switcher). `tap.php` below is the way round both.
+
 `tap.php?n=N` keeps the number for a minute in one slot (`img/trmnl/.tap.json`, nobody's name in it); `tap.php`
 without a number answers `{"n": 154}` once and forgets it. Only the installed app asks (a visitor in a browser
 neither takes the number nor costs a request). The first tap asks to allow the shortcut; Shortcuts comes to the
