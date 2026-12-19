@@ -5,15 +5,18 @@
 // kept as it was) and trmnl/pool.php (the pool's command line). It prints
 // nothing and sets nothing but the timezone.
 //
-// Two rules live here, because there are two questions:
+// One rule lives here, in two settings, and two ways of drawing from it.
 //
-//   widen()   the frame's pool — the last 30 days plus the same day in any
-//             year, give or take a day, widened a day at a time until four
-//             qualify. Short and tight, for a panel that shows a new one each
-//             quarter hour.
-//   around()  the first non-empty of: this week last year, this week in any
-//             year, this month last year, this month in any year, anything.
-//             Wide and narrowest-first, for a widget that shows one at a time.
+// widen() — the photographs around a day: the same day in any year, give or take
+// a day, widened a day at a time until four qualify (never past 30 days: about a
+// month). The collection is thin in recent years and the plain rule runs empty
+// on 77 days of the year. The two settings:
+//
+//   frame   the TRMNL panel: the last 30 days count too, videos' stills as well;
+//           drawn from a shuffled bag, a new picture each ask
+//   widget  (the API's default) neither the last 30 days nor videos; if the
+//           pool holds any from last year, it is those alone (lastYear()); the
+//           same one for everybody until the hour turns
 //
 // PHP rather than Python: the host's scheduled tasks run in a chroot holding
 // /bin and /usr/bin only, and there is no Python in it.
@@ -31,7 +34,6 @@ const RECENT_DAYS = 30;   // how far back "lately" reaches
 const WINDOW = 1;         // the same day in any year, give or take this many
 const WANT = 4;           // widen the window until at least this many qualify
 const WINDOW_MAX = 30;    // and no further
-const WEEK = 3;           // "this week": this many days either side of the day
 
 
 // A date as a whole number of days, fixed at noon UTC so daylight saving and
@@ -54,10 +56,10 @@ function load(string $path): array
 }
 
 
-// ---- the frame's pool ------------------------------------------------------
+// ---- around a day ----------------------------------------------------------
 
-// The photographs in range on $day, newest first.
-function poolFor(array $taken, string $day, int $window): array
+// The photographs in range on $day, newest first. $frame says which setting.
+function poolFor(array $taken, string $day, int $window, bool $frame): array
 {
     $dayNum = dayNum($day);
     $md = [];
@@ -67,8 +69,11 @@ function poolFor(array $taken, string $day, int $window): array
 
     $picked = [];
     foreach ($taken as [$d, $p]) {
+        if (!$frame && !empty($p['video'])) {
+            continue;   // a video's jpg is a still of the film
+        }
         $back = $dayNum - dayNum($d);
-        if ($back >= 0 && $back <= RECENT_DAYS) {
+        if ($frame && $back >= 0 && $back <= RECENT_DAYS) {
             $picked[$p['n']] = $p;
         } elseif (isset($md[substr($d, 5)])) {
             $picked[$p['n']] = $p;
@@ -80,11 +85,11 @@ function poolFor(array $taken, string $day, int $window): array
 
 
 // Grow the window until the pool holds WANT, or WINDOW_MAX gives up.
-function widen(array $taken, string $day): array
+function widen(array $taken, string $day, bool $frame): array
 {
     $got = [];
     for ($w = WINDOW; $w <= WINDOW_MAX; $w++) {
-        $got = poolFor($taken, $day, $w);
+        $got = poolFor($taken, $day, $w, $frame);
         if (count($got) >= WANT) {
             break;
         }
@@ -93,48 +98,12 @@ function widen(array $taken, string $day): array
 }
 
 
-// ---- around a day ----------------------------------------------------------
-
-// Days around the calendar between two dates, years ignored. Counted on a leap
-// year so 29 February has a place, and round the turn so late December reaches
-// early January.
-function apart(string $a, string $b): int
+// From last year alone, if the pool holds any from last year: [pool, whether].
+function lastYear(array $pool, string $day): array
 {
-    $doy = fn(string $d) => (int) gmdate('z', strtotime('2000-' . substr($d, 5) . ' 12:00:00 UTC'));
-    $x = abs($doy($a) - $doy($b));
-    return min($x, 366 - $x);
-}
-
-
-// The first non-empty pool, narrowest first: [photos newest first, tier].
-// Videos are left out: their jpg is a still of the film.
-function around(array $taken, string $day): array
-{
-    $year = (int) substr($day, 0, 4);
-    $month = substr($day, 5, 2);
-    $last = fn(string $d) => (int) substr($d, 0, 4) === $year - 1;
-    $week = fn(string $d) => apart($d, $day) <= WEEK;
-    $mon = fn(string $d) => substr($d, 5, 2) === $month;
-    $tiers = [
-        'week-last-year' => fn($d) => $last($d) && $week($d),
-        'week' => $week,
-        'month-last-year' => fn($d) => $last($d) && $mon($d),
-        'month' => $mon,
-        'any' => fn($d) => true,
-    ];
-    foreach ($tiers as $name => $keep) {
-        $got = [];
-        foreach ($taken as [$d, $p]) {
-            if (empty($p['video']) && $keep($d)) {
-                $got[$p['n']] = $p;
-            }
-        }
-        if ($got) {
-            krsort($got, SORT_NUMERIC);
-            return [array_values($got), $name];
-        }
-    }
-    return [[], 'none'];
+    $year = (int) substr($day, 0, 4) - 1;
+    $mine = array_values(array_filter($pool, fn($p) => (int) substr($p['taken'], 0, 4) === $year));
+    return $mine ? [$mine, true] : [$pool, false];
 }
 
 
@@ -145,7 +114,7 @@ function choose(array $list, int $seed): array
 }
 
 
-// ---- the frame's draw ------------------------------------------------------
+// ---- drawing ------------------------------------------------------
 
 // A shuffled bag, not a coin toss. A pool holds four or five pictures, so a
 // fair choice would land on the one already showing about a fifth of the time,
@@ -193,10 +162,10 @@ function draw(array $names, string $path): string
 
 
 // The frame's photograph for $day: [photo, window] — drawn out of the pool
-// widen() makes, over photographs whose file is there.
+// widen() makes for the frame, over photographs whose file is there.
 function frame(array $taken, string $day, string $img, string $bag): array
 {
-    [$pool, $w] = widen($taken, $day);
+    [$pool, $w] = widen($taken, $day, true);
     $byName = [];
     foreach ($pool as $p) {
         $name = basename($p['file']);

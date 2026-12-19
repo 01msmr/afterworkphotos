@@ -10,7 +10,7 @@ public — and `Access-Control-Allow-Origin: *`. It is PHP (the host has PHP, no
     GET /api/around.php?scope=frame        the TRMNL panel's draw — see below
 
 ```json
-{ "date": "2026-12-19", "scope": "auto", "tier": "week", "pool": 7,
+{ "date": "2026-12-19", "scope": "auto", "window": 1, "last_year": false, "pool": 7,
   "photo": { "n": 309, "title": "afterworkphoto 309", "desc": "white square lamp",
              "desc_de": "Weiße quadratische Lampe", "place": "Markdorf",
              "taken": "2022-12-22", "date_de": "22. Dezember 2022",
@@ -23,30 +23,29 @@ public — and `Access-Control-Allow-Origin: *`. It is PHP (the host has PHP, no
 file, `thumb` 200 px. Errors are `{"error": …}` with 400 (bad date, scope or format) or 503 (nothing to show).
 `format=image` serves the bytes rather than redirecting: some fetchers (TRMNL's) do not follow a 302.
 
-## The rules — `api/rule.php`
+## The rule — `api/rule.php`
 
 All the knowledge of "which photographs belong to a day" lives in `api/rule.php`, included by `around.php`,
-`trmnl/photo.php` and `trmnl/pool.php`. Two rules, because two questions:
+`trmnl/photo.php` and `trmnl/pool.php`. **One rule, `widen()`**: the same day in any year, give or take a day,
+widened a day at a time until four qualify, never past 30 days (about a month). The collection is thin in recent
+years and the plain rule runs empty on 77 days of the year. `window` in the JSON is the ± that was needed.
 
-**`scope=auto` (the default) — `around()`**: the first non-empty of
+It has two settings:
 
-| tier | |
-|---|---|
-| `week-last-year` | this week (±3 days around the calendar, years ignored) in last year |
-| `week` | this week, any year |
-| `month-last-year` | this month, last year |
-| `month` | this month, any year |
-| `any` | anything |
+| | `scope=frame` (TRMNL) | `scope=auto` (default; the widget) |
+|---|---|---|
+| the last 30 days also count | yes | no |
+| videos (their jpg is a still) | included | left out |
+| last year | no preference | **if the pool holds any, only those** (`last_year: true`) |
+| how one is drawn | a **shuffled bag** (each picture once before any repeats, `img/trmnl/.bag.json`): each ask is a new picture, so only the panel should ask | a hash of the hour: the same photograph for everybody until the hour turns; with `?date=` fixed for the day |
 
-Videos are left out (their jpg is a still). One of the pool is chosen by a hash of the hour, so every client gets
-the same photograph until the hour turns; with `?date=` it is fixed for the day. Days are compared on a leap year,
-so 29 February has a place, and round the turn of the year. Over a year the tiers answer 302 days at `week`, 61 at
-`week-last-year`, 2 at `month` (`php trmnl/pool.php --selftest`).
+Days are compared as month-day, so 29 February and the turn of the year need no special care. Over a year
+(`php trmnl/pool.php --selftest`): the frame's pool holds 4–27, median 6, window ±1 on 242 days, worst ±9; the
+widget's stays at ±1 on 159 days, worst ±9, and last year answers on 37.
 
-**`scope=frame` — `widen()` + the bag**: the panel's rule, unchanged: the last 30 days plus the same day in any
-year, give or take a day, widened until four qualify; one drawn from a **shuffled bag** (each picture once before
-any repeats, `img/trmnl/.bag.json`), so *each ask is a new picture* — only the panel should ask. Details:
-[trmnl.md](trmnl.md).
+Until 2026-12-19 the widget had its own rule — tiers of this week (±3 days) last year, this week, this month last
+year, this month, anything — and the frame this one. They were one question asked twice and have been folded into
+one pool with two ways of drawing from it.
 
 ## Clients
 

@@ -8,15 +8,15 @@
 //                                    so each ask is a new picture)
 //
 // The JSON:
-//   { "date": "2026-12-19", "scope": "auto", "tier": "week", "pool": 6,
+//   { "date": "2026-12-19", "scope": "auto", "window": 1, "last_year": false, "pool": 6,
 //     "photo": { "n": 217, "title": "afterworkphoto 217", "desc": "…",
 //                "desc_de": "…", "place": "…", "taken": "2022-12-21",
 //                "date_de": "21. Dezember 2022", "image": "…", "thumb": "…",
 //                "link": "…#217" } }
 //
-// "auto" is the widget's: the first non-empty of this week last year, this
-// week, this month last year, this month, anything — and the same photograph
-// for everyone until the hour turns (or all day, given a date). "frame" is the
+// "auto" is the widget's: the same day in any year give or take "window" days,
+// from last year alone where the pool holds any, and the same photograph for
+// everyone until the hour turns (or all day, given a date). "frame" is the
 // panel's. The rules are in rule.php. Documented in docs/api.md.
 
 require __DIR__ . '/rule.php';
@@ -49,10 +49,11 @@ $taken = load($ROOT . '/photos.json');
 
 if ($scope === 'frame') {
     [$photo, $w] = frame($taken, $day, $IMG, $IMG . '/trmnl/.bag.json');
-    $tier = 'frame±' . $w;
-    $count = count(widen($taken, $day)[0]);
+    $count = count(widen($taken, $day, true)[0]);
+    $mine = false;
 } else {
-    [$pool, $tier] = around($taken, $day);
+    [$pool, $w] = widen($taken, $day, false);
+    [$pool, $mine] = lastYear($pool, $day);
     $count = count($pool);
     // the hour, so a widget refreshing twice in an hour shows the same one;
     // a date asked for fixes it for the day
@@ -70,6 +71,6 @@ if ($format === 'image') {
 
 header('Content-Type: application/json; charset=utf-8');
 echo json_encode(
-    ['date' => $day, 'scope' => $scope, 'tier' => $tier, 'pool' => $count, 'photo' => record($photo)],
+    ['date' => $day, 'scope' => $scope, 'window' => $w, 'last_year' => $mine, 'pool' => $count, 'photo' => record($photo)],
     JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT
 ), "\n";

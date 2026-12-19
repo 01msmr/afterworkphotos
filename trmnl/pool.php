@@ -101,7 +101,7 @@ function selftest(array $taken): int
     $windows = [];
     for ($i = 0; $i < 365; $i++) {
         $day = gmdate('Y-m-d', ($first + $i) * 86400);
-        [$got, $w] = widen($taken, $day);
+        [$got, $w] = widen($taken, $day, true);
         if (count($got) < WANT) {
             fwrite(STDERR, "$day: only " . count($got) . " photos at window $w\n");
             return 1;
@@ -114,19 +114,21 @@ function selftest(array $taken): int
     printf("365 days checked: pool %d-%d, median %d\n", min($sizes), max($sizes), $sizes[182]);
     printf("window stayed at %d on %d days, worst %d\n", WINDOW, $atWindow, max($windows));
 
-    // around(): never empty, and how often each tier is the one that answers
-    $tiers = [];
+    // the widget's setting: never short either, and how often last year answers
+    $mine = 0;
+    $wide = [];
     for ($i = 0; $i < 365; $i++) {
         $day = gmdate('Y-m-d', ($first + $i) * 86400);
-        [$got, $tier] = around($taken, $day);
-        if (!$got) {
-            fwrite(STDERR, "$day: around() found nothing\n");
+        [$got, $w] = widen($taken, $day, false);
+        if (count($got) < WANT) {
+            fwrite(STDERR, "$day: widget pool only " . count($got) . " photos at window $w\n");
             return 1;
         }
-        $tiers[$tier] = ($tiers[$tier] ?? 0) + 1;
+        $mine += lastYear($got, $day)[1] ? 1 : 0;
+        $wide[] = $w;
     }
-    arsort($tiers);
-    echo "around(): ", implode(', ', array_map(fn($k, $v) => "$k $v", array_keys($tiers), $tiers)), "\n";
+    printf("widget: window stayed at %d on %d days, worst %d; last year answers on %d days\n",
+        WINDOW, count(array_keys($wide, WINDOW, true)), max($wide), $mine);
     return 0;
 }
 
@@ -152,7 +154,7 @@ $startNum = dayNum($start);
 $total = 0;
 for ($i = 0; $i < $days; $i++) {
     $day = gmdate('Y-m-d', ($startNum + $i) * 86400);
-    [$photos, $w] = widen($taken, $day);
+    [$photos, $w] = widen($taken, $day, true);
     relink($pool . '/' . $day, $photos, $IMG);
     $total += count($photos);
     if ($i < 3) {

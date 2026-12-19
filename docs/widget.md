@@ -5,8 +5,8 @@ at the foot (clear → black at 70 %) with `afterworkphoto N` and the date taken
 the site at that print (`#N`). It works in every widget size; the square is cropped to fill.
 
 It asks `api/around.php` ([api.md](api.md)) — one request, JSON with the name, the date and the 1200 px file —
-and loads that file. Which photograph is the API's rule (this week last year, this week, this month last year, this
-month, anything), the same for everybody until the hour turns; the widget asks again after the hour
+and loads that file. Which photograph is the API's rule (the same day in any year, give or take a day, widening until four qualify; from
+last year alone if there are any), the same for everybody until the hour turns; the widget asks again after the hour
 (`refreshAfterDate`; iOS treats it as a wish, the real refresh is at its discretion). It carries no rule of its own.
 
 ## Installing
