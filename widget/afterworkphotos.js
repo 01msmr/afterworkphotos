@@ -9,7 +9,6 @@
 // → add a Scriptable widget (any size) → Edit Widget → Script: afterworkphotos.
 
 const API = "https://afterworkphotos.com/api/around.php";
-const SHORTCUT = "awp-widget";   // the shortcut a tap runs
 
 async function build() {
   const w = new ListWidget();
@@ -27,10 +26,7 @@ async function build() {
     return w;
   }
 
-  // A tap runs a shortcut that opens the installed app at this photograph:
-  // Scriptable cannot open webapp:// itself (it lands in Safari), Shortcuts can.
-  // The shortcut needs no number: the server knows which one this is (docs/widget.md).
-  w.url = "shortcuts://run-shortcut?name=" + encodeURIComponent(SHORTCUT);
+  // The tap is the widget's own setting, not set here (docs/widget.md, "The tap").
   w.addSpacer();
 
   // the shade: clear at the top, black at 70 % at the foot
