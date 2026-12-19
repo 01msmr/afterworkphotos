@@ -1,7 +1,9 @@
 # The Home Screen widget
 
 `widget/afterworkphotos.js` is a [Scriptable](https://scriptable.app) script: one photograph full bleed, a shade
-at the foot (clear → black at 70 %) with `afterworkphoto N` and the date taken (`11. Dezember 2022`). A tap opens
+across the whole foot (clear → black at 70 %): the photograph's words in bold on the first line (`Weiße
+quadratische Lampe`; its name where it has none), and under them `afterworkphoto N` at the left and the date taken
+(`22. Dezember 2022`) at the right. A tap opens
 the site at that print (`#N`). It works in every widget size; the square is cropped to fill.
 
 It asks `api/around.php` ([api.md](api.md)) — one request, JSON with the name, the date and the 1200 px file —
