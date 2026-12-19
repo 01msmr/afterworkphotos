@@ -14,6 +14,7 @@
 | `manifest.json` | web app manifest — makes the home screen icon an app |
 | `gallery/`, `res/gallery.*` | the VR gallery (Meta Quest), branch `vr-view` |
 | `trmnl/`, `docs/trmnl-plugin.html` | the photo frame — a TRMNL X e-paper panel on the wall, one photograph with the deck's caption around it: [docs/trmnl.md](docs/trmnl.md) |
+| `widget/afterworkphotos.js` | the iOS Home Screen widget (Scriptable): a photograph from around today's date, name and date over it: [docs/widget.md](docs/widget.md) |
 | `docs/` | details, design specs and plans |
 | `tests/deck.html` | the deck's checks, in the browser |
 | `CLAUDE.md` | rules for working on the code |
