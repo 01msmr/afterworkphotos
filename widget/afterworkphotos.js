@@ -9,7 +9,7 @@
 // → add a Scriptable widget (any size) → Edit Widget → Script: afterworkphotos.
 
 const API = "https://afterworkphotos.com/api/around.php";
-const SHORTCUT = "afterwork öffnen";   // the shortcut a tap runs
+const SHORTCUT = "awp-widget";   // the shortcut a tap runs
 
 async function build() {
   const w = new ListWidget();
