@@ -251,6 +251,27 @@ async function run() {
 	await settled();
 	say(!mover() && top() !== t3, 'letting go cuts', `${t3} → ${top()}`);
 
+	// 11. a touch the system takes away (the swipe up to the home screen is the swipe that
+	// lifts a sheet) ends in a touchcancel: the sheet goes back, and a deep link after it
+	// — the widget's tap — is followed instead of refused for a move that never ends
+	const t4 = top();
+	await swipe(700, 500);
+	say(!!mover(), 'a swipe begun lifts the sheet');
+	main.dispatchEvent(new w.TouchEvent('touchcancel', { touches: [], changedTouches: [], bubbles: true }));
+	say(!mover() && top() === t4, 'a cancelled touch puts the sheet back', `${t4} → ${top()}`);
+	const target = String(Number(t4) - 7);
+	w.location.hash = '#' + target;
+	await sleep(100);
+	await settled();
+	say(top() === target && !mover(), 'and a deep link after it is followed', `${t4} → ${top()}, wanted ${target}`);
+	// the same with a swipe the background froze: no touchcancel, hidden, a hash on return
+	const t5 = top();
+	await swipe(700, 500);
+	Object.defineProperty(d, 'hidden', { configurable: true, get: () => true });
+	d.dispatchEvent(new w.Event('visibilitychange'));
+	say(!mover() && top() === t5, 'hiding the page puts a hanging sheet back', `${t5} → ${top()}`);
+	delete d.hidden;
+
 	lines.push('', fails ? `<span class="fail">${fails} failed</span>` : '<span class="ok">all passed</span>');
 	out.innerHTML = lines.join('\n');
 	document.title = (fails ? `${fails} FAIL — ` : 'ok — ') + 'deck checks';

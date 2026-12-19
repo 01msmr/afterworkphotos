@@ -386,9 +386,26 @@ if (DECK) {
     finish();
   });
 
+  // A touch the system takes away never ends: the swipe up to the home screen
+  // is the swipe that lifts a sheet, so the sheet stands half lifted and `mover`
+  // stays set — and every deep link after it (the widget's tap) is refused, for
+  // `mover` is what says a move is on. No touchend comes, only touchcancel — and
+  // when the app goes to the background mid-settle, no transitionend either.
+  // Whatever hangs is put away: a drag goes back, a settle lands where it was going.
+  function unstick() {
+    if (!mover) return;
+    dragging = false;
+    if (!animating) committed = false;
+    finish();
+  }
+  main.addEventListener('touchcancel', unstick, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) unstick(); });
+  window.addEventListener('pagehide', unstick);
+
   window.addEventListener('hashchange', () => {
     const n = targetN();
     if (n === null) return;
+    if (mover && !animating) unstick();   // a drag left hanging; never a finger still down
     const t = sheetOf(N - n);
     if (t === current || mover) return;
     startMove(t > current ? 1 : -1, t);
