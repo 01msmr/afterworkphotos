@@ -77,7 +77,7 @@ On a desktop browser `?touch=1` (and `?tablet=1`) force the deck. The page must 
 
 ## The photo frame
 
-A TRMNL X e-paper panel on the wall, showing one photograph at a time out of the pool the day owns — the last 30 days plus the same day in other years, laid down weekly as symlinks by `trmnl/pool.php`. The pick is a shuffled bag, so every picture is shown once before any comes round again: on e-paper a repeat reads as a failed refresh rather than as chance.
+A TRMNL X e-paper panel on the wall, showing one photograph at a time out of the pool the day owns — the last 30 days plus the same day in other years, worked out live by `trmnl/photo.php` from the shared rule in `api/rule.php` ([docs/api.md](docs/api.md)). The pick is a shuffled bag, so every picture is shown once before any comes round again: on e-paper a repeat reads as a failed refresh rather than as chance.
 
 It is laid out as a sheet of the deck: the print's name in the band over the photograph, its right edge on the photograph's, and under it one line with the description at the left and the place and date at the right. The plugin polls `trmnl/photo.php?pick=1` for a name and those words and then asks for that name, so the caption and the picture are always the same photograph. The whole of it, the geometry and what the panel taught us: [docs/trmnl.md](docs/trmnl.md); the plugin's markup is [docs/trmnl-plugin.html](docs/trmnl-plugin.html).
 

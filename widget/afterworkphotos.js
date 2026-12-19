@@ -2,8 +2,8 @@
 //
 // One photograph, full bleed, with a shade at the foot carrying its name and
 // the date it was taken. Which photograph is the API's business, not the
-// widget's: api/around.php answers with one around today's date (this week last
-// year, this week, this month …, docs/api.md), the same one all hour.
+// widget's: api/around.php answers with one around today's date (the same day in
+// any year, last year first: docs/api.md), the same one all hour.
 //
 // Install: Scriptable → + → paste this → name it "afterworkphotos". Home Screen
 // → add a Scriptable widget (any size) → Edit Widget → Script: afterworkphotos.
