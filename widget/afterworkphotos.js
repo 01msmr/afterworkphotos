@@ -1,7 +1,7 @@
 // afterworkphotos — Home Screen widget for iOS (Scriptable, https://scriptable.app).
 //
-// One photograph, full bleed, with a shade at the foot carrying its name and
-// the date it was taken. Which photograph is the API's business, not the
+// One photograph, full bleed, with a shade at the foot: its words in bold, and
+// under them its name at the left and the date it was taken at the right. Which photograph is the API's business, not the
 // widget's: api/around.php answers with one around today's date (the same day in
 // any year, last year first: docs/api.md), the same one all hour.
 //
@@ -39,13 +39,26 @@ async function build() {
   g.locations = [0, 1];
   foot.backgroundGradient = g;
 
-  const title = foot.addText(photo.title);
-  title.font = Font.semiboldSystemFont(15);
+  // line 1: the words, bold. Where a photograph has none, its name stands there.
+  const words = photo.desc_de || photo.title;
+  const title = foot.addText(words);
+  title.font = Font.boldSystemFont(15);
   title.textColor = Color.white();
   title.lineLimit = 1;
   title.minimumScaleFactor = 0.7;
 
-  const date = foot.addText(photo.date_de);
+  // line 2: the name at the left, the date at the right — the spacer in this
+  // row is what carries the shade across the whole width
+  const row = foot.addStack();
+  row.layoutHorizontally();
+  if (photo.desc_de) {
+    const name = row.addText(photo.title);
+    name.font = Font.systemFont(12);
+    name.textColor = new Color("#ffffff", 0.8);
+    name.lineLimit = 1;
+  }
+  row.addSpacer();
+  const date = row.addText(photo.date_de);
   date.font = Font.systemFont(12);
   date.textColor = new Color("#ffffff", 0.8);
   date.lineLimit = 1;
