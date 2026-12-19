@@ -1,19 +1,13 @@
 <?php
-// Lay down the TRMNL pools: a directory of symlinks per day, days ahead.
+// The TRMNL pool, on the command line: lay it down as symlinks, or check it.
 //
-// Each day gets img/trmnl/YYYY-MM-DD/, holding links to the photographs the
-// panel may show that day. trmnl/photo.php draws one out of today's. Nothing is
-// rendered and nothing is copied — the links point two levels up, at the plain
-// 1200 px files the site already serves. img/trmnl/ is gitignored, so the Git
-// deployment never sees it.
-//
-// The pool is the last 30 days plus the same day in any year, give or take a
-// day. Where that leaves fewer than four, the window widens a day at a time
-// until it does not — the collection is thin in recent years and the plain rule
-// runs empty on 77 days of the year.
-//
-// PHP rather than Python because the host's scheduled tasks run in a chroot
-// holding /bin and /usr/bin only, and there is no Python in it.
+// The rule — the last 30 days plus the same day in any year, give or take a
+// day, widened a day at a time until four qualify — is api/rule.php's, shared
+// with api/around.php and trmnl/photo.php. Since 2026-12-19 photo.php asks the
+// rule live and no longer reads the directories laid here, so the scheduled
+// task is not needed for the panel; what stays is --selftest, which checks both
+// rules over a year, and the links, which show a day's pool as a folder
+// (img/trmnl/YYYY-MM-DD/, gitignored, pointing at the plain 1200 px files).
 //
 //   php trmnl/pool.php --days 40
 //   php trmnl/pool.php --days 7 --date 2026-07-01 --pool /tmp/try
@@ -25,74 +19,15 @@ if (PHP_SAPI !== 'cli') {
     exit("cli only\n");
 }
 
-const RECENT_DAYS = 30;   // how far back "lately" reaches
-const WINDOW = 1;         // the same day in any year, give or take this many
-const WANT = 4;           // widen the window until at least this many qualify
-const WINDOW_MAX = 30;    // and no further
 const DAYS = 40;          // how far ahead to lay pools down
 const KEEP_BACK = 3;      // and how many past days to leave standing
+
+require dirname(__DIR__) . '/api/rule.php';
 
 $ROOT = dirname(__DIR__);
 $PHOTOS = $ROOT . '/photos.json';
 $IMG = $ROOT . '/img';
 $POOL = $IMG . '/trmnl';
-
-
-// A date as a whole number of days, fixed at noon UTC so daylight saving and
-// the host's timezone cannot shift it across a boundary.
-function dayNum(string $ymd): int
-{
-    return intdiv(strtotime($ymd . ' 12:00:00 UTC'), 86400);
-}
-
-
-function load(string $path): array
-{
-    $json = json_decode(file_get_contents($path), true);
-    $out = [];
-    foreach ($json['photos'] as $p) {
-        $out[] = [substr($p['taken'], 0, 10), $p];
-    }
-    return $out;
-}
-
-
-// The photographs in range on $day, newest first.
-function poolFor(array $taken, string $day, int $window): array
-{
-    $dayNum = dayNum($day);
-    $md = [];
-    for ($k = -$window; $k <= $window; $k++) {
-        $md[gmdate('m-d', ($dayNum + $k) * 86400)] = true;
-    }
-
-    $picked = [];
-    foreach ($taken as [$d, $p]) {
-        $back = $dayNum - dayNum($d);
-        if ($back >= 0 && $back <= RECENT_DAYS) {
-            $picked[$p['n']] = $p;
-        } elseif (isset($md[substr($d, 5)])) {
-            $picked[$p['n']] = $p;
-        }
-    }
-    krsort($picked, SORT_NUMERIC);
-    return array_values($picked);
-}
-
-
-// Grow the window until the pool holds WANT, or WINDOW_MAX gives up.
-function widen(array $taken, string $day): array
-{
-    $got = [];
-    $w = WINDOW;
-    for ($w = WINDOW; $w <= WINDOW_MAX; $w++) {
-        $got = poolFor($taken, $day, $w);
-        if (count($got) >= WANT) {
-            break;
-        }
-    }
-    return [$got, min($w, WINDOW_MAX)];
-}
 
 
 // Every entry a symlink — the guard before anything is removed.
@@ -178,6 +113,20 @@ function selftest(array $taken): int
     $atWindow = count(array_keys($windows, WINDOW, true));
     printf("365 days checked: pool %d-%d, median %d\n", min($sizes), max($sizes), $sizes[182]);
     printf("window stayed at %d on %d days, worst %d\n", WINDOW, $atWindow, max($windows));
+
+    // around(): never empty, and how often each tier is the one that answers
+    $tiers = [];
+    for ($i = 0; $i < 365; $i++) {
+        $day = gmdate('Y-m-d', ($first + $i) * 86400);
+        [$got, $tier] = around($taken, $day);
+        if (!$got) {
+            fwrite(STDERR, "$day: around() found nothing\n");
+            return 1;
+        }
+        $tiers[$tier] = ($tiers[$tier] ?? 0) + 1;
+    }
+    arsort($tiers);
+    echo "around(): ", implode(', ', array_map(fn($k, $v) => "$k $v", array_keys($tiers), $tiers)), "\n";
     return 0;
 }
 
