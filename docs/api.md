@@ -35,9 +35,11 @@ picture each ask.
 **In the installed app rather than the browser**: the scheme `webapp://` — `webapp://afterworkphotos.com/#309` —
 opens a home screen web app (Shortcuts' *Open URLs* takes it; found by Uli on the Zettel app). The widget cannot open it
 itself (Scriptable lands in Safari), so its tap runs a shortcut that does ([widget.md](widget.md#the-tap)); the
-page's `hashchange` does the rest. The fixed address as an app link, `webapp://afterworkphotos.com/api/around.php?format=open`, should work
-too — the path is inside the manifest's scope, and the redirect to `/#N` stays on the same origin, so the app
-follows it — but is **not tried**.
+page's `hashchange` does the rest. The fixed address as an app link,
+`webapp://afterworkphotos.com/api/around.php?format=open`, **does not work** (tried by Uli, 2026-12-19): the app
+opens, but on the newest photograph — it does not follow the redirect, or the `#N` is lost on the way. What works
+is the app address with the number in it, so a client that wants the current photograph asks the JSON first and
+builds `webapp://afterworkphotos.com/#N` itself ([widget.md](widget.md#the-tap)). `format=open` is for the browser.
 
 ## The rule — `api/rule.php`
 

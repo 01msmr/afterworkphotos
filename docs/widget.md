@@ -35,6 +35,17 @@ Shortcuts → **+** → name it exactly `afterwork öffnen` (the name is in the 
 The first tap asks to allow the shortcut; Shortcuts comes to the front for a moment before the app opens — that
 is Shortcuts', not avoidable. Without the shortcut a tap shows "shortcut not found". Not tried on a device.
 
+### A fixed address, without the widget
+
+For a bookmark, a Home Screen icon or a Siri phrase — anything that cannot pass the number — one shortcut asks the
+API itself. `webapp://…/api/around.php?format=open` does not do it: the app does not follow the redirect and opens
+on the newest photograph (tried 2026-12-19). Shortcuts → **+** → `afterwork heute öffnen`:
+
+1. **Get Contents of URL** (*Inhalt von URL abrufen*): `https://afterworkphotos.com/api/around.php`
+2. **Get Dictionary Value** (*Wert für Schlüssel abrufen*): key `photo.n` — or two steps, `photo`, then `n`.
+3. **Text**: `webapp://afterworkphotos.com/#` and that value.
+4. **Open URLs**: the text.
+
 ## Apple Watch
 
 Not from the Scriptable script: Scriptable has no watch part, and a watch face shows only what a watchOS app
