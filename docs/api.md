@@ -7,6 +7,7 @@ public — and `Access-Control-Allow-Origin: *`. It is PHP (the host has PHP, no
     GET /api/around.php                    one photograph around today, JSON
     GET /api/around.php?date=2026-12-19    … around that day (to try the rule; fixes the pick for the day)
     GET /api/around.php?format=image       the photograph's bytes, 1200 px square, JPEG
+    GET /api/around.php?format=open        a 302 to the site at that photograph (`/#309`) — see below
     GET /api/around.php?scope=frame        the TRMNL panel's draw — see below
 
 ```json
@@ -22,6 +23,15 @@ public — and `Access-Control-Allow-Origin: *`. It is PHP (the host has PHP, no
 `title` is the deck's name for a print; `place` and `desc` are empty strings where unknown. `image` is the 1200 px
 file, `thumb` 200 px. Errors are `{"error": …}` with 400 (bad date, scope or format) or 503 (nothing to show).
 `format=image` serves the bytes rather than redirecting: some fetchers (TRMNL's) do not follow a 302.
+
+## An address that always opens the photograph
+
+`https://afterworkphotos.com/api/around.php?format=open` redirects to `https://afterworkphotos.com/#N` for the photograph
+the widget is showing — the pick is the same for everybody all hour, so the widget and this address agree except in
+the first minutes after the hour turns, before the widget has refreshed. Fixed address, always valid: put it where a
+static URL is wanted (a widget's tap target, a Shortcut, a bookmark). `&scope=frame` does *not* belong on it: the
+frame's draw is a new picture each ask. **It opens in the browser, not in the installed home screen app** — iOS
+offers a web app no way to be targeted by a link. Once the app is open, the deep link `#N` is what it understands.
 
 ## The rule — `api/rule.php`
 
