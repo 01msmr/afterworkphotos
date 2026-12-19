@@ -4,8 +4,8 @@
 // Since 2026-12-19 this is a thin front over api/rule.php, the rule the whole
 // site's API shares: the pool is worked out live from photos.json — the last 30
 // days plus the same day in any year, widened until four qualify — and a
-// shuffled bag draws one out of it. Before, trmnl/pool.php laid the pool down
-// as symlinks on a schedule and this read them.
+// shuffled bag draws one out of it. Before, a scheduled task laid the pool
+// down as symlinks and this read them.
 //
 // It serves the bytes rather than redirecting to them. A 302 works in TRMNL's
 // markup editor, whose preview your own browser fetches, but the device screen

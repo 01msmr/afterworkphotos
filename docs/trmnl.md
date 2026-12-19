@@ -61,32 +61,17 @@ geometry is in the history if it is ever wanted back
 
 ## The pool
 
-> **Since 2026-12-19 the rule is `api/rule.php`'s** ([api.md](api.md)), shared with the API, and `trmnl/photo.php` works the pool out live from `photos.json` instead of reading the symlink directories below. `trmnl/pool.php` is still there for `--selftest` and for laying a day's pool down as a folder to look at; **the scheduled task is no longer needed** and can be removed in Plesk. The same draw is `api/around.php?scope=frame`. The plugin's address and markup are unchanged.
+**The rule is `api/rule.php`'s** ([api.md](api.md)), shared with the API. `trmnl/photo.php` works the pool out
+live from `photos.json` on every request: the last 30 days plus the same day in any year, give or take a day, and
+where that leaves fewer than four photographs the window widens a day at a time until it does not — the
+collection thinned out in recent years and the plain rule runs empty on 77 days of the year. Over a year the pools
+hold 4–27 pictures, median 6, and the window stays at ±1 on 242 days (`php api/selftest.php`). A photograph added
+reaches the panel at once. The same draw is `api/around.php?scope=frame`.
 
-`trmnl/pool.php` lays down a directory of symlinks per day:
-
-    img/trmnl/2026-11-05/awp-2018-11-04-01.jpg -> ../../awp-2018-11-04-01.jpg
-
-A day's pool is the last 30 days plus the same day in any year, give or take a
-day. Where that leaves fewer than four photographs the window widens a day at a
-time until it does not — the collection thinned out in recent years and the plain
-rule runs empty on 77 days of the year. Over a year the pools hold 4–20 pictures,
-median 5, and the window stays at ±1 on 194 days (`--selftest`).
-
-The script only ever makes and removes symlinks. It refuses to touch a day
-directory holding anything else, and it drops the day directories now behind us,
-keeping three.
-
-The pool sits in `img/trmnl/`, beside the photographs it links to, so each link
-is just two levels up. `img/trmnl/` is in `.gitignore`, so the Git deployment
-never sees it.
-
-    php trmnl/pool.php --days 40
-    php trmnl/pool.php --selftest
-
-Forty days ahead means a weekly run has five weeks of slack if one is missed. A
-photograph added between runs does not reach the panel until the next one; that
-is the price of the cadence, and `--days 7` daily removes it.
+Until 2026-12-19 `trmnl/pool.php` laid the pool down as a directory of symlinks per day (`img/trmnl/YYYY-MM-DD/`),
+weeks ahead, from a scheduled task in Plesk, and `photo.php` read today's. Both are gone: the links were a copy of
+what the rule can say on the spot, and the task a way for the panel to freeze quietly if it lapsed. `img/trmnl/`
+now holds only the bag (`.bag.json`) and is in `.gitignore`.
 
 ## The server
 
@@ -101,19 +86,10 @@ does that job instead, in a dozen lines.
 `git`, `curl` and little else. So the rule lives in PHP, once. A Python twin
 would be a second copy of the same rule, drifting.
 
-**Hosting und DNS → Geplante Aufgaben**, weekly, *Befehl ausführen*:
+There is no scheduled task: nothing is laid down in advance. (Plesk's scheduled tasks would run in a chroot with
+`PATH=/usr/bin:/bin` and no Python, which is why the rule is PHP — and why it is in one place.)
 
-    php /afterworkphotos.com/httpdocs/trmnl/pool.php --days 40
-
-The chroot's root is the subscription, one directory per domain, so the path is
-`/afterworkphotos.com/httpdocs` — **not** the bare `/httpdocs`, which is the
-primary domain's. No `cd` is needed; the script finds `photos.json` and `img/`
-from its own location. Set *Benachrichtigen* to **Nur Fehler**: a silent failure here means
-the panel quietly freezes on a stale pool weeks later. The task's timezone is
-Europe/Berlin, the same clock `photo.php` reads, so the directory the task
-writes and the one the picker looks for always agree.
-
-**`trmnl/photo.php`** reads today's pool directory, picks a name, and sends the
+**`trmnl/photo.php`** works out today's pool, picks a name, and sends the
 photograph's bytes. It has three modes, so the rule which picture is current
 lives in one place:
 
@@ -150,16 +126,9 @@ if the file cannot be written the code falls back to a plain random pick.
 
 Two more things worth knowing:
 
-- The webserver never follows a symlink: PHP reads through the link itself and
-  writes the bytes, so *Fähigkeit, symbolischen Verknüpfungen zu folgen,
-  einschränken* being on does not affect this.
 - The response carries `X-Awp-Photo`, so a `HEAD` says which photograph is
   current without pulling it:
   `curl -sI https://afterworkphotos.com/trmnl/photo.php | grep -i x-awp`
-
-If no pool exists for today — the task lapsed, or the clock sits either side of
-a day boundary — it falls back to the **nearest** day it can find, not the
-newest. The newest would show December's photographs in November.
 
 The Git deployment puts both files in place; nothing is installed by hand.
 

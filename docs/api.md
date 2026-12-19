@@ -26,7 +26,7 @@ file, `thumb` 200 px. Errors are `{"error": …}` with 400 (bad date, scope or f
 ## The rule — `api/rule.php`
 
 All the knowledge of "which photographs belong to a day" lives in `api/rule.php`, included by `around.php`,
-`trmnl/photo.php` and `trmnl/pool.php`. **One rule, `widen()`**: the same day in any year, give or take a day,
+`trmnl/photo.php` and `api/selftest.php`. **One rule, `widen()`**: the same day in any year, give or take a day,
 widened a day at a time until four qualify, never past 30 days (about a month). The collection is thin in recent
 years and the plain rule runs empty on 77 days of the year. `window` in the JSON is the ± that was needed.
 
@@ -40,7 +40,7 @@ It has two settings:
 | how one is drawn | a **shuffled bag** (each picture once before any repeats, `img/trmnl/.bag.json`): each ask is a new picture, so only the panel should ask | a hash of the hour: the same photograph for everybody until the hour turns; with `?date=` fixed for the day |
 
 Days are compared as month-day, so 29 February and the turn of the year need no special care. Over a year
-(`php trmnl/pool.php --selftest`): the frame's pool holds 4–27, median 6, window ±1 on 242 days, worst ±9; the
+(`php api/selftest.php`): the frame's pool holds 4–27, median 6, window ±1 on 242 days, worst ±9; the
 widget's stays at ±1 on 159 days, worst ±9, and last year answers on 37.
 
 Until 2026-12-19 the widget had its own rule — tiers of this week (±3 days) last year, this week, this month last
