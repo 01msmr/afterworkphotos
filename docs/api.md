@@ -32,14 +32,10 @@ the first minutes after the hour turns, before the widget has refreshed. Fixed a
 static URL is wanted (a Shortcut, a bookmark). `&scope=frame` does *not* belong on it: the frame's draw is a new
 picture each ask.
 
-**In the installed app rather than the browser**: the scheme `webapp://` — `webapp://afterworkphotos.com/#309` —
-opens a home screen web app (Shortcuts' *Open URLs* takes it; found by Uli on the Zettel app). The widget cannot open it
-itself (Scriptable lands in Safari), so its tap runs a shortcut that does ([widget.md](widget.md#the-tap)); the
-page's `hashchange` does the rest. The fixed address as an app link,
-`webapp://afterworkphotos.com/api/around.php?format=open`, **does not work** (tried by Uli, 2026-12-19): the app
-opens, but on the newest photograph — it does not follow the redirect, or the `#N` is lost on the way. What works
-is the app address with the number in it, so a client that wants the current photograph asks the JSON first and
-builds `webapp://afterworkphotos.com/#N` itself ([widget.md](widget.md#the-tap)). `format=open` is for the browser.
+**In the installed app rather than the browser** is not a link: iOS opens a home screen app at its start page and drops
+the path and the `#N` (tried 2026-12-19, including `webapp://…/api/around.php?format=open`). `format=open` is for the
+browser. For the app there is `api/tap.php`: `?n=N` leaves a print's number for a minute, a bare `tap.php` hands it to
+the installed app once ([widget.md](widget.md#the-tap)).
 
 ## The rule — `api/rule.php`
 

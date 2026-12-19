@@ -1,0 +1,55 @@
+<?php
+// The widget's tap, handed on to the installed app.
+//
+// iOS opens a home screen web app at its own start page and drops what the
+// link carried (tried: webapp://…/#N and …/index.html#N both open the newest
+// photograph). So the number goes round by the server instead:
+//
+//   tap.php?n=309   the shortcut says: the widget showed print 309
+//   tap.php         the app asks, as it opens or comes back to the front:
+//                   {"n": 309} once — it is forgotten as it is read — if a
+//                   tap was left within the last minute, else {"n": null}
+//
+// One slot, no names: the site is public and the slot says only a print's
+// number. The app asks only when installed (res/main.js), so a visitor in a
+// browser neither takes it nor costs a request. Documented in docs/widget.md.
+
+require __DIR__ . '/rule.php';
+
+const TAP_WITHIN = 60;   // seconds a tap waits for the app
+
+$file = dirname(__DIR__) . '/img/trmnl/.tap.json';
+
+header('Content-Type: application/json');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+
+if (isset($_GET['n'])) {
+    $count = count(load(dirname(__DIR__) . '/photos.json'));
+    $n = (int) $_GET['n'];
+    if ($n < 1 || $n > $count) {
+        http_response_code(400);
+        exit(json_encode(['error' => "n is 1 to $count"]) . "\n");
+    }
+    if (!is_dir(dirname($file))) {
+        @mkdir(dirname($file), 0755, true);
+    }
+    if (@file_put_contents($file, json_encode(['n' => $n, 'at' => time()]), LOCK_EX) === false) {
+        http_response_code(503);
+        exit(json_encode(['error' => 'cannot write']) . "\n");
+    }
+    exit(json_encode(['ok' => true]) . "\n");
+}
+
+$fh = @fopen($file, 'c+');
+$tap = null;
+if ($fh) {
+    flock($fh, LOCK_EX);
+    $got = json_decode(stream_get_contents($fh), true);
+    if (is_array($got) && time() - ($got['at'] ?? 0) <= TAP_WITHIN) {
+        $tap = (int) $got['n'];
+    }
+    ftruncate($fh, 0);   // read means taken
+    flock($fh, LOCK_UN);
+    fclose($fh);
+}
+echo json_encode(['n' => $tap]), "\n";
