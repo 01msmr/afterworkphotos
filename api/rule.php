@@ -107,6 +107,14 @@ function lastYear(array $pool, string $day): array
 }
 
 
+// The pick's seed: the hour, so a widget refreshing twice in an hour shows the
+// same one; a date asked for fixes it for the day.
+function widgetSeed(bool $dateGiven, string $day): int
+{
+    return $dateGiven ? dayNum($day) : intdiv(time(), 3600);
+}
+
+
 // The photograph the widget shows on $day, for everybody until $seed turns (the
 // hour): [photo or null, window, from last year, pool size]. Asked by around.php
 // and by tap.php, so the two cannot disagree.

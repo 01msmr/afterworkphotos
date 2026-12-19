@@ -8,7 +8,8 @@
 // Install: Scriptable → + → paste this → name it "afterworkphotos". Home Screen
 // → add a Scriptable widget (any size) → Edit Widget → Script: afterworkphotos.
 
-const API = "https://afterworkphotos.com/api/around.php";
+const DATE = "";   // to try another day: "2026-07-04"; empty is today
+const API = "https://afterworkphotos.com/api/around.php" + (DATE ? "?date=" + DATE : "");
 
 async function build() {
   const w = new ListWidget();
