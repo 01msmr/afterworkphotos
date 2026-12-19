@@ -15,6 +15,7 @@
 | `gallery/`, `res/gallery.*` | the VR gallery (Meta Quest), branch `vr-view` |
 | `trmnl/`, `docs/trmnl-plugin.html` | the photo frame — a TRMNL X e-paper panel on the wall, one photograph with the deck's caption around it: [docs/trmnl.md](docs/trmnl.md) |
 | `widget/afterworkphotos.js` | the iOS Home Screen widget (Scriptable): a photograph from around today's date, name and date over it: [docs/widget.md](docs/widget.md) |
+| `api/around.php`, `api/rule.php` | the API: a photograph around a day, and the one place that rule lives; the panel and the widget ask it: [docs/api.md](docs/api.md) |
 | `docs/` | details, design specs and plans |
 | `tests/deck.html` | the deck's checks, in the browser |
 | `CLAUDE.md` | rules for working on the code |

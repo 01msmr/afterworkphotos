@@ -61,6 +61,8 @@ geometry is in the history if it is ever wanted back
 
 ## The pool
 
+> **Since 2026-12-19 the rule is `api/rule.php`'s** ([api.md](api.md)), shared with the API, and `trmnl/photo.php` works the pool out live from `photos.json` instead of reading the symlink directories below. `trmnl/pool.php` is still there for `--selftest` and for laying a day's pool down as a folder to look at; **the scheduled task is no longer needed** and can be removed in Plesk. The same draw is `api/around.php?scope=frame`. The plugin's address and markup are unchanged.
+
 `trmnl/pool.php` lays down a directory of symlinks per day:
 
     img/trmnl/2026-11-05/awp-2018-11-04-01.jpg -> ../../awp-2018-11-04-01.jpg
