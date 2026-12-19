@@ -20,6 +20,12 @@ Edit Widget → Script: `afterworkphotos`. Run the script inside Scriptable to p
 
 Checked: the endpoint with PHP's built-in server. Not checked on a device — there is none here.
 
+## Trying another day
+
+`DATE` at the top of the script (`"2026-07-04"`; empty is today) makes the widget ask for that day, and the pick is
+then fixed for the day, not for the hour. In Safari the same is `…/api/around.php?date=2026-07-04`. For the tap to
+follow, the shortcut's first action takes the date too: `…/api/tap.php?n=now&date=2026-07-04`. Put both back when done.
+
 ## The tap
 
 A tap runs a shortcut, `awp-widget`, which opens the installed app **on the print the widget shows**. iOS opens

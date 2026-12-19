@@ -7,6 +7,7 @@
 //
 //   tap.php?n=now   the shortcut says: the widget was tapped — the print it is
 //                   showing, which is the one around.php answers with
+//   tap.php?n=now&date=2026-07-04   … as it would be on that day
 //   tap.php?n=309   the same for a number given
 //   tap.php         the app asks, as it opens or comes back to the front:
 //                   {"n": 309} once — it is forgotten as it is read — if a
@@ -28,7 +29,12 @@ if (isset($_GET['n'])) {
     $taken = load(dirname(__DIR__) . '/photos.json');
     $count = count($taken);
     if ($_GET['n'] === 'now') {
-        $n = (widgetPhoto($taken, date('Y-m-d'), intdiv(time(), 3600))[0]['n'] ?? 0);
+        $day = (string) ($_GET['date'] ?? date('Y-m-d'));   // a date, to try another day
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            http_response_code(400);
+            exit(json_encode(['error' => 'date must be YYYY-MM-DD']) . "\n");
+        }
+        $n = (widgetPhoto($taken, $day, widgetSeed(isset($_GET['date']), $day))[0]['n'] ?? 0);
     } else {
         $n = (int) $_GET['n'];
     }
