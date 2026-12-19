@@ -5,7 +5,9 @@
 // link carried (tried: webapp://…/#N and …/index.html#N both open the newest
 // photograph). So the number goes round by the server instead:
 //
-//   tap.php?n=309   the shortcut says: the widget showed print 309
+//   tap.php?n=now   the shortcut says: the widget was tapped — the print it is
+//                   showing, which is the one around.php answers with
+//   tap.php?n=309   the same for a number given
 //   tap.php         the app asks, as it opens or comes back to the front:
 //                   {"n": 309} once — it is forgotten as it is read — if a
 //                   tap was left within the last minute, else {"n": null}
@@ -24,11 +26,16 @@ header('Content-Type: application/json');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
 if (isset($_GET['n'])) {
-    $count = count(load(dirname(__DIR__) . '/photos.json'));
-    $n = (int) $_GET['n'];
+    $taken = load(dirname(__DIR__) . '/photos.json');
+    $count = count($taken);
+    if ($_GET['n'] === 'now') {
+        $n = (widgetPhoto($taken, date('Y-m-d'), intdiv(time(), 3600))[0]['n'] ?? 0);
+    } else {
+        $n = (int) $_GET['n'];
+    }
     if ($n < 1 || $n > $count) {
         http_response_code(400);
-        exit(json_encode(['error' => "n is 1 to $count"]) . "\n");
+        exit(json_encode(['error' => "n is now or 1 to $count"]) . "\n");
     }
     if (!is_dir(dirname($file))) {
         @mkdir(dirname($file), 0755, true);

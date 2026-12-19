@@ -107,6 +107,17 @@ function lastYear(array $pool, string $day): array
 }
 
 
+// The photograph the widget shows on $day, for everybody until $seed turns (the
+// hour): [photo or null, window, from last year, pool size]. Asked by around.php
+// and by tap.php, so the two cannot disagree.
+function widgetPhoto(array $taken, string $day, int $seed): array
+{
+    [$pool, $w] = widen($taken, $day, false);
+    [$pool, $mine] = lastYear($pool, $day);
+    return [$pool ? choose($pool, $seed) : null, $w, $mine, count($pool)];
+}
+
+
 // One of them, the same one for everybody for as long as $seed stands.
 function choose(array $list, int $seed): array
 {

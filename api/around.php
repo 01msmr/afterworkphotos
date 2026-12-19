@@ -55,13 +55,10 @@ if ($scope === 'frame') {
     $count = count(widen($taken, $day, true)[0]);
     $mine = false;
 } else {
-    [$pool, $w] = widen($taken, $day, false);
-    [$pool, $mine] = lastYear($pool, $day);
-    $count = count($pool);
     // the hour, so a widget refreshing twice in an hour shows the same one;
     // a date asked for fixes it for the day
     $seed = isset($_GET['date']) ? dayNum($day) : intdiv(time(), 3600);
-    $photo = $pool ? choose($pool, $seed) : null;
+    [$photo, $w, $mine, $count] = widgetPhoto($taken, $day, $seed);
 }
 if (!$photo || !is_file($ROOT . '/' . $photo['file'])) {
     fail(503, 'no photograph');
