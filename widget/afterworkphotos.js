@@ -39,9 +39,8 @@ async function build() {
   g.locations = [0, 1];
   foot.backgroundGradient = g;
 
-  // line 1: the words, bold. Where a photograph has none, its name stands there.
-  const words = photo.desc_de || photo.title;
-  const title = foot.addText(words);
+  // line 1: the words, bold
+  const title = foot.addText(photo.desc_de || "photo with no name");
   title.font = Font.boldSystemFont(15);
   title.textColor = Color.white();
   title.lineLimit = 1;
@@ -51,12 +50,10 @@ async function build() {
   // row is what carries the shade across the whole width
   const row = foot.addStack();
   row.layoutHorizontally();
-  if (photo.desc_de) {
-    const name = row.addText(photo.title);
-    name.font = Font.systemFont(12);
-    name.textColor = new Color("#ffffff", 0.8);
-    name.lineLimit = 1;
-  }
+  const name = row.addText(photo.title);
+  name.font = Font.systemFont(12);
+  name.textColor = new Color("#ffffff", 0.8);
+  name.lineLimit = 1;
   row.addSpacer();
   const date = row.addText(photo.date_de);
   date.font = Font.systemFont(12);
