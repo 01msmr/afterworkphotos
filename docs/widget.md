@@ -5,8 +5,8 @@ across the whole foot (clear → black at 70 %): the photograph's words in bold 
 quadratische Lampe`; `photo with no name` where it has none), and under them `afterworkphoto N` at the left and the date taken
 (`22. Dezember 2022`) at the right; where the two do not fit side by side (a small widget) the date goes on a
 third line, still at the right — by an estimate of the text's width, since a Scriptable script cannot measure it.
-A tap opens
-the installed app at that print (`webapp://afterworkphotos.com/#N`; without the app installed, iOS has nothing to open). It works in every widget size; the square is cropped to fill.
+A tap runs the shortcut `afterwork öffnen`,
+which opens the installed app at that print ([below](#the-tap)). It works in every widget size; the square is cropped to fill.
 
 It asks `api/around.php` ([api.md](api.md)) — one request, JSON with the name, the date and the 1200 px file —
 and loads that file. Which photograph is the API's rule (the same day in any year, give or take a day, widening until four qualify; from
@@ -19,6 +19,21 @@ Scriptable → + → paste the file → name it `afterworkphotos`. Home Screen �
 Edit Widget → Script: `afterworkphotos`. Run the script inside Scriptable to preview (large).
 
 Checked: the endpoint with PHP's built-in server. Not checked on a device — there is none here.
+
+## The tap
+
+A link from a widget to `webapp://afterworkphotos.com/#N` lands in Safari (tried by Uli: Scriptable opens it as a
+web address), while Shortcuts' *Open URLs* takes the same address into the installed app. So the widget's tap
+runs a shortcut — `shortcuts://run-shortcut?name=afterwork%20%C3%B6ffnen&input=text&text=N` — with the
+photograph's number as its input.
+
+Shortcuts → **+** → name it exactly `afterwork öffnen` (the name is in the script's `SHORTCUT`):
+
+1. **Text**: `webapp://afterworkphotos.com/#` followed by the variable **Shortcut Input**.
+2. **Open URLs** (*URLs öffnen*): that text.
+
+The first tap asks to allow the shortcut; Shortcuts comes to the front for a moment before the app opens — that
+is Shortcuts', not avoidable. Without the shortcut a tap shows "shortcut not found". Not tried on a device.
 
 ## Apple Watch
 

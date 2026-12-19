@@ -33,9 +33,9 @@ static URL is wanted (a Shortcut, a bookmark). `&scope=frame` does *not* belong 
 picture each ask.
 
 **In the installed app rather than the browser**: the scheme `webapp://` — `webapp://afterworkphotos.com/#309` —
-opens a home screen web app (Shortcuts' *Open URLs* takes it; found by Uli on the Zettel app). The widget uses it:
-its tap target is `webapp://afterworkphotos.com/#N` for the photograph it shows, and the page's `hashchange` does
-the rest. The fixed address as an app link, `webapp://afterworkphotos.com/api/around.php?format=open`, should work
+opens a home screen web app (Shortcuts' *Open URLs* takes it; found by Uli on the Zettel app). The widget cannot open it
+itself (Scriptable lands in Safari), so its tap runs a shortcut that does ([widget.md](widget.md#the-tap)); the
+page's `hashchange` does the rest. The fixed address as an app link, `webapp://afterworkphotos.com/api/around.php?format=open`, should work
 too — the path is inside the manifest's scope, and the redirect to `/#N` stays on the same origin, so the app
 follows it — but is **not tried**.
 

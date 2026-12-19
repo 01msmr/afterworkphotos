@@ -9,6 +9,7 @@
 // → add a Scriptable widget (any size) → Edit Widget → Script: afterworkphotos.
 
 const API = "https://afterworkphotos.com/api/around.php";
+const SHORTCUT = "afterwork öffnen";   // the shortcut a tap runs
 
 async function build() {
   const w = new ListWidget();
@@ -26,9 +27,11 @@ async function build() {
     return w;
   }
 
-  // webapp:// opens the installed home screen app (Shortcuts' own scheme for a
-  // web app); the page takes the #N as its deep link
-  w.url = photo.link.replace(/^https:/, "webapp:");
+  // A tap runs a shortcut that opens the installed app at this photograph:
+  // Scriptable cannot open webapp:// itself (it lands in Safari), Shortcuts can.
+  // The shortcut gets the photograph's number as its input (docs/widget.md).
+  w.url = "shortcuts://run-shortcut?name=" + encodeURIComponent(SHORTCUT) +
+    "&input=text&text=" + photo.n;
   w.addSpacer();
 
   // the shade: clear at the top, black at 70 % at the foot
