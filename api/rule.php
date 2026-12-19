@@ -2,7 +2,7 @@
 // The one place that knows which photographs belong to a day.
 //
 // Included by api/around.php (the API), trmnl/photo.php (the panel's address,
-// kept as it was) and trmnl/pool.php (the pool's command line). It prints
+// kept as it was) and api/selftest.php (the check). It prints
 // nothing and sets nothing but the timezone.
 //
 // One rule lives here, in two settings, and two ways of drawing from it.
@@ -18,7 +18,7 @@
 //           pool holds any from last year, it is those alone (lastYear()); the
 //           same one for everybody until the hour turns
 //
-// PHP rather than Python: the host's scheduled tasks run in a chroot holding
+// PHP rather than Python: the host has no shell and its scheduled tasks run in a chroot holding
 // /bin and /usr/bin only, and there is no Python in it.
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
