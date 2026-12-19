@@ -29,7 +29,10 @@ you should see the photograph with its words (it presents the large size when ru
 The tap is the widget's own setting. A `w.url` set from the script is not opened with Scriptable's default,
 *Run Script*, and iOS cannot take a link into an installed web app straight from a widget (below).
 
-**3. The shortcut `awp-widget`.** Shortcuts → **+** → name it exactly `awp-widget`, two actions:
+**3. The shortcut `awp-widget`.** Either load the finished one —
+<https://www.icloud.com/shortcuts/4f762b2ecfe94577a50496c0d817e907> (it is the author's own shortcut, so it
+changes if he changes it, and it names `afterworkphotos.com`; check its two actions against the list below before
+the first tap) — or make it: Shortcuts → **+** → name it exactly `awp-widget`, two actions:
 
 1. **Get Contents of URL** (*Inhalt von URL abrufen*): `https://afterworkphotos.com/api/tap.php?n=now`
 2. **Open URLs** (*URLs öffnen*): type `webapp://afterworkphotos.com/index.html` into the action — the fixed text,
@@ -52,7 +55,8 @@ done, or the widget stays on that day.
 
 The script, the shortcut and the web app all name `afterworkphotos.com`. To run it on another site, deploy this
 repository there (the page is static; `api/` and `trmnl/` need PHP) and change the host in four places: `API` in
-the script, the two URLs in the shortcut, and the `webapp://` host. The photographs need only a `photos.json` in
+the script, the two URLs in the shortcut (the shared one too: open it in Shortcuts and edit the two actions), and
+the `webapp://` host. The photographs need only a `photos.json` in
 the format of this one (`n`, `id`, `taken`, `desc`, `desc_de`, `place`, `file`, `thumb`, `video`).
 
 ### Apple Watch
