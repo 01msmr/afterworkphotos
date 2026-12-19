@@ -4,6 +4,9 @@
 //   around.php                       one photograph around today, as JSON
 //   around.php?date=2026-12-19       … around that day (for trying the rule)
 //   around.php?format=image          the photograph's bytes, 1200 px square
+//   around.php?format=open           a redirect to the site at that photograph —
+//                                    the address that always opens the one the
+//                                    widget is showing
 //   around.php?scope=frame           the TRMNL panel's draw (a shuffled bag,
 //                                    so each ask is a new picture)
 //
@@ -41,8 +44,8 @@ if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $m) || !checkdate((int) $m[
 }
 $scope = (string) ($_GET['scope'] ?? 'auto');
 $format = (string) ($_GET['format'] ?? 'json');
-if (!in_array($scope, ['auto', 'frame'], true) || !in_array($format, ['json', 'image'], true)) {
-    fail(400, 'scope is auto or frame, format is json or image');
+if (!in_array($scope, ['auto', 'frame'], true) || !in_array($format, ['json', 'image', 'open'], true)) {
+    fail(400, 'scope is auto or frame, format is json, image or open');
 }
 
 $taken = load($ROOT . '/photos.json');
@@ -62,6 +65,11 @@ if ($scope === 'frame') {
 }
 if (!$photo || !is_file($ROOT . '/' . $photo['file'])) {
     fail(503, 'no photograph');
+}
+
+if ($format === 'open') {
+    header('Location: ' . record($photo)['link'], true, 302);
+    exit;
 }
 
 if ($format === 'image') {
