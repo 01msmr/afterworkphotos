@@ -192,6 +192,8 @@ The deck is chosen by touch support, not width — on a desktop browser use `?to
 
 - **The installed app can keep its old `index.html` and `main.js` through a `?v=` bump (2026-12-19).** The widget's tap worked in Chromium and on the server (a `write` in the log) but the app never asked `tap.php` — no `read` at all — until it was deleted from the home screen and added again from Safari: it had been running the page from before `takeTap()`. Where a change must reach the installed app, **delete and re-add it** (or, to stop this for good, send `Cache-Control: no-cache` on `index.html` and the scripts — the server sends none, so iOS decides how long its copy is fresh). To find where a hand-off from outside the page gets lost, log both ends on the server (a line at the write, a line at the read) and read the log: *no read* meant *old code in the app*, which no amount of staring at the page would have shown.
 
+- **A swipe the system takes away leaves the deck stuck (2026-12-19).** The swipe up to the home screen is the swipe that lifts a sheet: the page begins to lift it, iOS takes the touch, no `touchend` ever comes — only `touchcancel`, which the deck did not handle — and `mover` stayed set with the sheet half up and its shadow showing. Every `hashchange` after it (the widget's tap) returned at `if (… || mover)`, so the app opened on whatever it had. A background mid-settle freezes `transitionend` the same way. `unstick()` (`touchcancel`, the page going hidden, `pagehide`, and a hash arriving while a drag hangs) puts a hanging drag back and lands a frozen settle. `tests/deck.html`, last checks.
+
 ## The gallery in the headset — what was learned the hard way
 
 All of these cost time on 2026-09-13 and would cost it again.
