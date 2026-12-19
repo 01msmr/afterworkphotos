@@ -46,19 +46,33 @@ async function build() {
   title.lineLimit = 1;
   title.minimumScaleFactor = 0.7;
 
-  // line 2: the name at the left, the date at the right — the spacer in this
-  // row is what carries the shade across the whole width
+  // line 2: the name at the left, the date at the right. Where the two do not
+  // fit side by side they stack: the name on line 2, the date on line 3, still
+  // at the right. Text cannot be measured here, so it is estimated: about 6.3 pt
+  // a character at 12 pt, against the widget's width less its padding (a small
+  // widget is about 158 pt wide, the others 338 or more; the preview is large).
+  // The spacer in each row is what carries the shade across the whole width.
+  const width = (config.widgetFamily === "small" ? 158 : 338) - 28;
+  const side = (photo.title.length + photo.date_de.length) * 6.3 + 8 <= width;
+
+  const small = (stack, text) => {
+    const t = stack.addText(text);
+    t.font = Font.systemFont(12);
+    t.textColor = new Color("#ffffff", 0.8);
+    t.lineLimit = 1;
+  };
   const row = foot.addStack();
   row.layoutHorizontally();
-  const name = row.addText(photo.title);
-  name.font = Font.systemFont(12);
-  name.textColor = new Color("#ffffff", 0.8);
-  name.lineLimit = 1;
+  small(row, photo.title);
   row.addSpacer();
-  const date = row.addText(photo.date_de);
-  date.font = Font.systemFont(12);
-  date.textColor = new Color("#ffffff", 0.8);
-  date.lineLimit = 1;
+  if (side) {
+    small(row, photo.date_de);
+  } else {
+    const below = foot.addStack();
+    below.layoutHorizontally();
+    below.addSpacer();
+    small(below, photo.date_de);
+  }
 
   return w;
 }
