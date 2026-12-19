@@ -32,6 +32,7 @@ async function build() {
   // the shade: clear at the top, black at 70 % at the foot
   const foot = w.addStack();
   foot.layoutVertically();
+  foot.size = new Size(0, 0);   // width 0: the whole width of the widget
   foot.setPadding(28, 14, 12, 14);
   const g = new LinearGradient();
   g.colors = [new Color("#000000", 0), new Color("#000000", 0.7)];
